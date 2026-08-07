@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architectural Sketchnote"
+  short_description: "Turn architecture photos into faithful field-sketch boards"
+  default_prompt: "Use $architectural-sketchnote to transform this architecture photo into a faithful annotated field-sketch sheet."

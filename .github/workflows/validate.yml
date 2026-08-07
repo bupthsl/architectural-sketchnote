@@ -1,0 +1,44 @@
+name: Validate Skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python utilities
+        run: |
+          python3 -m py_compile \
+            skills/architectural-sketchnote/scripts/validate_scene_card.py \
+            skills/architectural-sketchnote/scripts/compile_prompt.py
+
+      - name: Validate sample Scene Analysis Card
+        run: |
+          python3 skills/architectural-sketchnote/scripts/validate_scene_card.py \
+            skills/architectural-sketchnote/evals/sample-card.json
+
+      - name: Compile sample prompt
+        run: |
+          python3 skills/architectural-sketchnote/scripts/compile_prompt.py \
+            skills/architectural-sketchnote/evals/sample-card.json > prompt.local.txt
+
+      - name: Reject common private or legacy identifiers
+        run: |
+          if grep -RniE '/Users/|/home/|file://|GPS:[[:space:]]*[0-9]|MacBook|IMG_[0-9]{4}' \
+            --exclude=validate.yml --exclude-dir=.git .; then
+            echo "Potential private or legacy identifier found."
+            exit 1
+          fi
